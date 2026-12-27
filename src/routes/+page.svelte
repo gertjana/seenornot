@@ -4,6 +4,7 @@
 	import Progress from '$lib/components/Progress.svelte';
 	import Providers from '$lib/components/Providers.svelte';
 	import FavoriteButton from '$lib/components/FavoriteButton.svelte';
+	import CaughtUpBadge from '$lib/components/CaughtUpBadge.svelte';
 	import { backdrop, epCode, relativeDay, still } from '$lib/format';
 	import type { LibraryShow } from '$lib/types';
 	import { flip } from 'svelte/animate';
@@ -82,7 +83,18 @@
 				{#each favorites as show (show.id)}
 					<li class="relative">
 						<a href="/show/{show.id}"
-							><Poster path={show.posterPath} alt={show.name} />
+							><div class="relative">
+								<Poster
+									path={show.posterPath}
+									alt={show.name}
+									class={show.aired > 0 && show.watchedAired === show.aired
+										? 'ring-1 ring-emerald-500'
+										: ''}
+								/>
+								{#if show.aired > 0 && show.watchedAired === show.aired}
+									<div class="absolute bottom-2 left-2"><CaughtUpBadge /></div>
+								{/if}
+							</div>
 							<div class="mt-2 truncate text-sm font-medium">{show.name}</div></a
 						>
 						<div class="absolute top-2 right-2">

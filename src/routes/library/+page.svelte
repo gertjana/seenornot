@@ -6,6 +6,7 @@
 	import FavoriteButton from '$lib/components/FavoriteButton.svelte';
 	import Providers from '$lib/components/Providers.svelte';
 	import ScrollableTable from '$lib/components/ScrollableTable.svelte';
+	import CaughtUpBadge from '$lib/components/CaughtUpBadge.svelte';
 	import { onMount } from 'svelte';
 	import { epCode, logo, sortTitle } from '$lib/format';
 	import { CATEGORY_LABEL, type LibraryShow, type Provider, type ShowCategory } from '$lib/types';
@@ -233,7 +234,11 @@
 							</thead>
 							<tbody class="divide-y divide-zinc-800">
 								{#each group.shows as show (show.id)}
-									<tr class="bg-zinc-900/40 hover:bg-zinc-900">
+									<tr
+										class={show.aired > 0 && show.watchedAired === show.aired
+											? 'bg-emerald-950/30 hover:bg-emerald-950/50'
+											: 'bg-zinc-900/40 hover:bg-zinc-900'}
+									>
 										<td class="p-3"
 											><a href="/show/{show.id}" aria-label="Open {show.name}"
 												><Poster
@@ -253,6 +258,9 @@
 													<div class="mt-1 text-xs text-zinc-500">
 														{CATEGORY_LABEL[show.category]} · {show.watchedAired}/{show.aired}
 													</div>
+													{#if show.aired > 0 && show.watchedAired === show.aired}
+														<div class="mt-1.5"><CaughtUpBadge /></div>
+													{/if}
 													<Rating average={show.voteAverage} votes={show.voteCount} />
 												</div>
 												<FavoriteButton id={show.id} favorite={show.favorite} name={show.name} />
@@ -307,7 +315,9 @@
 										<Poster
 											path={show.posterPath}
 											alt={show.name}
-											class="ring-1 ring-zinc-800 transition group-hover:ring-zinc-500"
+											class="ring-1 transition {show.aired > 0 && show.watchedAired === show.aired
+												? 'ring-emerald-500 group-hover:ring-emerald-400'
+												: 'ring-zinc-800 group-hover:ring-zinc-500'}"
 										/>
 										<span
 											class="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-semibold {badge[
@@ -316,6 +326,9 @@
 										>
 											{CATEGORY_LABEL[show.category]}
 										</span>
+										{#if show.aired > 0 && show.watchedAired === show.aired}
+											<div class="absolute bottom-2 left-2"><CaughtUpBadge /></div>
+										{/if}
 									</div>
 									<div class="mt-2 truncate text-sm font-medium">{show.name}</div>
 								</a>
