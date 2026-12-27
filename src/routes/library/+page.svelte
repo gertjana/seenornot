@@ -97,7 +97,7 @@
 	);
 	let episodePending = $state<Record<number, boolean>>({});
 	async function toggleEpisode(ep: LibraryShow['seasons'][number]['episodes'][number]) {
-		if (episodePending[ep.id]) return;
+		if (episodePending[ep.id] || (!ep.aired && !ep.watched)) return;
 		episodePending[ep.id] = true;
 		try {
 			await markEpisodes([ep.id], !ep.watched);
@@ -209,8 +209,8 @@
 
 	{#if view === 'list' && filtered.length}
 		<p class="text-xs text-zinc-400">
-			Each square is an episode. Filled: watched. Outline: unwatched. Dimmed: unaired. Tap a square
-			to toggle.
+			Each square is an episode. Filled: watched. Outline: unwatched. Dashed: unaired. Tap an aired
+			episode to toggle.
 		</p>
 	{/if}
 	{#each groups as group (group.title)}
@@ -280,17 +280,19 @@
 														{#each season.episodes as ep (ep.id)}
 															<button
 																onclick={() => toggleEpisode(ep)}
-																disabled={episodePending[ep.id]}
+																disabled={episodePending[ep.id] || (!ep.aired && !ep.watched)}
 																aria-pressed={ep.watched}
 																aria-label="{show.name} {epCode(n, ep.episodeNumber)}: {ep.watched
 																	? 'watched, mark unwatched'
-																	: 'unwatched, mark watched'}"
+																	: ep.aired
+																		? 'unwatched, mark watched'
+																		: 'unaired'}"
 																title="{epCode(n, ep.episodeNumber)} · {ep.watched
 																	? 'Watched'
 																	: ep.aired
 																		? 'Unwatched'
 																		: 'Unaired'}"
-																class="h-5 w-5 rounded-sm border-2 transition hover:scale-110 hover:border-amber-400 focus-visible:outline-2 focus-visible:outline-amber-400 disabled:opacity-30 {ep.watched
+																class="h-5 w-5 rounded-sm border-2 transition focus-visible:outline-2 focus-visible:outline-amber-400 enabled:hover:scale-110 enabled:hover:border-amber-400 disabled:cursor-not-allowed {ep.watched
 																	? 'border-emerald-500 bg-emerald-500'
 																	: ep.aired
 																		? 'border-zinc-500'

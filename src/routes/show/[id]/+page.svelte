@@ -44,6 +44,7 @@
 	const toggleOpen = (n: number) => (open.has(n) ? open.delete(n) : open.add(n));
 
 	function toggleEpisode(ep: Ep, e?: MouseEvent) {
+		if (!ep.aired && !isWatched(ep)) return;
 		if (e?.shiftKey && !isWatched(ep)) return watchUpTo(ep);
 		const value = !isWatched(ep);
 		markEpisodes([ep.id], value, {
@@ -60,7 +61,7 @@
 				(e) =>
 					(e.seasonNumber < ep.seasonNumber ||
 						(e.seasonNumber === ep.seasonNumber && e.episodeNumber <= ep.episodeNumber)) &&
-					(e.aired || e.id === ep.id) &&
+					e.aired &&
 					!isWatched(e)
 			)
 			.map((e) => e.id);
@@ -303,15 +304,17 @@
 						>
 							<button
 								onclick={(e) => toggleEpisode(ep, e)}
-								class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-2 transition active:scale-90 {w
+								disabled={!ep.aired && !w}
+								class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-2 transition active:scale-90 disabled:cursor-not-allowed {w
 									? 'bg-emerald-500 text-zinc-950 ring-emerald-500'
-									: 'text-transparent ring-zinc-600 hover:text-zinc-500 hover:ring-amber-400'}"
+									: 'text-transparent ring-zinc-600 enabled:hover:text-zinc-500 enabled:hover:ring-amber-400'}"
 								aria-pressed={w}
-								aria-label="{w ? 'Unmark' : 'Mark'} {epCode(
-									ep.seasonNumber,
-									ep.episodeNumber
-								)} watched"
-								title="Click: toggle · Shift+click: watched up to here"
+								aria-label={ep.aired || w
+									? `${w ? 'Unmark' : 'Mark'} ${epCode(ep.seasonNumber, ep.episodeNumber)} watched`
+									: `${epCode(ep.seasonNumber, ep.episodeNumber)} unaired`}
+								title={ep.aired || w
+									? 'Click: toggle · Shift+click: watched up to here'
+									: 'Unaired'}
 							>
 								<svg
 									class="h-5 w-5"
